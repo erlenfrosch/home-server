@@ -16,3 +16,4 @@ data:
   NAMESPACE: {{ .Release.Namespace | quote }}
   SECRET_NAME: {{ .Values.secrets.name | quote }}
   TARGET_REPO: {{ .Values.controller.targetRepo | quote }}
+  AUTORUN_ENABLED: {{ .Values.controller.autorunEnabled | default false | toString | quote }}
