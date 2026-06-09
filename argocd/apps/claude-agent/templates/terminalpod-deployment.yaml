@@ -1,0 +1,53 @@
+{{- if gt (.Values.terminalPod.replicas | int) 0 }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: terminalpod
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "claude-agent.labels" . | nindent 4 }}
+    app.kubernetes.io/component: terminal-pod
+spec:
+  replicas: {{ .Values.terminalPod.replicas }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: terminal-pod
+  template:
+    metadata:
+      labels:
+        {{- include "claude-agent.labels" . | nindent 8 }}
+        app.kubernetes.io/component: terminal-pod
+    spec:
+      securityContext:
+        runAsUser: 0
+      containers:
+        - name: terminal
+          image: "{{ .Values.controller.image.repository }}:{{ .Values.controller.image.tag }}"
+          imagePullPolicy: {{ .Values.controller.image.pullPolicy }}
+          command: ["/usr/local/bin/entrypoint-terminal.sh"]
+          env:
+            - name: SSH_PUBLIC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.name }}
+                  key: SSH_PUBLIC_KEY
+            - name: CLAUDE_CODE_OAUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.name }}
+                  key: CLAUDE_CODE_OAUTH_TOKEN
+                  optional: true
+          ports:
+            - containerPort: 2222
+              name: ssh
+          volumeMounts:
+            - name: workspace
+              mountPath: /workspace
+          resources:
+            {{- toYaml .Values.terminalPod.resources | nindent 12 }}
+      volumes:
+        - name: workspace
+          persistentVolumeClaim:
+            claimName: terminalpod-workspace
+{{- end }}
