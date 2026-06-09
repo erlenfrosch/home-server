@@ -10,7 +10,8 @@
 
 controller:
   # Cron schedule for the issue-controller (default: every 10 minutes)
-  schedule: "*/10 * * * *"
+  schedule: "0 * * * *"
+  autorunEnabled: false
 
   image:
     repository: ghcr.io/erlenfrosch/claude-agent
