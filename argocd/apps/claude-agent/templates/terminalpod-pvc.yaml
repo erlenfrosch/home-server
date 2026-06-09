@@ -1,0 +1,19 @@
+{{- if gt (.Values.terminalPod.replicas | int) 0 }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: terminalpod-workspace
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "claude-agent.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.terminalPod.pvc.size }}
+  {{- if .Values.terminalPod.pvc.storageClass }}
+  storageClassName: {{ .Values.terminalPod.pvc.storageClass | quote }}
+  {{- end }}
+{{- end }}
